@@ -1,0 +1,50 @@
+/*
+SEEDED FLAWS:
+1. Markdown Heading in Comment: LogStreamingService uses `// ## External SIEM Log Streaming` (triggers api-linter core::0192::no-markdown-headings).
+2. Deprecated Comment Placement: LogStreamSpec.filter_expression places `Deprecated: ...` at the bottom instead of the first line (triggers api-linter core::0192::deprecated-comment).
+3. Broken Identifier Line Wrap: LogStreamSpec.read_mask splits `sink.\n// credentials` across lines, rendering as `sink. credentials` in generated docs.
+4. Dangling Colon / Unverified Alternatives: LogStreamSpec.webhook_url ends with "Supported authentication headers:" with nothing after the colon.
+*/
+
+syntax = "proto3";
+
+package cloudbridge.logging.v1;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/field_mask.proto";
+
+// ## External SIEM Log Streaming
+//
+// Streams CloudBridge Gateway diagnostics to external SIEM providers.
+service LogStreamingService {
+  // Updates the external log streaming configuration.
+  rpc UpdateLogStream(UpdateLogStreamRequest) returns (LogStreamSpec);
+}
+
+// Request message for UpdateLogStream.
+message UpdateLogStreamRequest {
+  // Required. Log stream configuration to apply.
+  LogStreamSpec log_stream = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Configuration for real-time gateway log streaming.
+message LogStreamSpec {
+  // Optional. HTTPS webhook endpoint that receives batched log events.
+  // Supported authentication headers:
+  string webhook_url = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Legacy substring filter applied before forwarding logs.
+  // Deprecated: Use `structured_filter` instead.
+  string filter_expression = 2 [
+    deprecated = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Optional. Structured filter expression applied before forwarding logs.
+  string structured_filter = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Mask specifying which log sink fields to return.
+  // Defaults to all fields except `sink.
+  // credentials`.
+  google.protobuf.FieldMask read_mask = 4 [(google.api.field_behavior) = OPTIONAL];
+}

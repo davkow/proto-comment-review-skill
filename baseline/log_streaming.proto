@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package cloudbridge.logging.v1;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/field_mask.proto";
+
+// Streams CloudBridge Gateway diagnostics to external SIEM providers.
+service LogStreamingService {
+  // Updates the external log streaming configuration.
+  rpc UpdateLogStream(UpdateLogStreamRequest) returns (LogStreamSpec);
+}
+
+// Request message for UpdateLogStream.
+message UpdateLogStreamRequest {
+  // Required. Log stream configuration to apply.
+  LogStreamSpec log_stream = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Configuration for real-time gateway log streaming.
+message LogStreamSpec {
+  // Optional. HTTPS webhook endpoint that receives batched log events.
+  string webhook_url = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Legacy substring filter applied before forwarding logs.
+  // Deprecated: Use `structured_filter` instead.
+  string filter_expression = 2 [
+    deprecated = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Optional. Structured filter expression applied before forwarding logs.
+  string structured_filter = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Mask specifying which `LogStreamSpec` fields to return.
+  google.protobuf.FieldMask read_mask = 4 [(google.api.field_behavior) = OPTIONAL];
+}

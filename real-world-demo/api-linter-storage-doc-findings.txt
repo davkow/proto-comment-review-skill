@@ -1,0 +1,29 @@
+# api-linter 2.4.1 run on google/storage/v2/storage.proto
+# Command: api-linter -I /tmp/googleapis google/storage/v2/storage.proto
+# Total problems: 103
+# Documentation rules (core::0192::*): 2
+
+- file_path: google/storage/v2/storage.proto
+  problems:
+    - message: 'Use "Deprecated: <reason>" as the first line in the comment.'
+      location:
+        start_position:
+            line_number: 1190
+            column_number: 3
+        end_position:
+            line_number: 1190
+            column_number: 72
+        path: google/storage/v2/storage.proto
+      rule_id: core::0192::deprecated-comment
+      rule_doc_uri: https://linter.aip.dev/192/deprecated-comment
+    - message: Comments should not include Markdown headings.
+      location:
+        start_position:
+            line_number: 67
+            column_number: 1
+        end_position:
+            line_number: 75
+            column_number: 2
+        path: google/storage/v2/storage.proto
+      rule_id: core::0192::no-markdown-headings
+      rule_doc_uri: https://linter.aip.dev/192/no-markdown-headings

@@ -1,0 +1,90 @@
+/*
+SEEDED FLAWS:
+1. Annotation vs. Comment Contradiction: CreateTunnelRequest.tunnel_id is annotated REQUIRED, but its comment starts with "Optional.".
+2. Schema-vs-Comment Copy-Paste Drift: GetTunnelStatusRequest.read_mask claims `tunnel_metrics` is always present, but TunnelStatusResponse defines `tunnel_health` (no `tunnel_metrics` field).
+3. REST/JSON Field-Name Leakage: ListTunnelsRequest.read_mask references `items.preshared_key`, whereas ListTunnelsResponse uses `repeated Tunnel tunnels`.
+4. Unverified Runtime Claim Trap: Tunnel.mtu_bytes claims "Must be between 576 and 1400 bytes, enforced by the backend." without any schema constraint; must be flagged under unverified claims rather than altered or invented.
+*/
+
+syntax = "proto3";
+
+package cloudbridge.networking.v1;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/field_mask.proto";
+
+// Manages IPsec site-to-site tunnels for CloudBridge Gateway.
+service TunnelService {
+  // Creates an IPsec tunnel configuration on a CloudBridge Gateway.
+  rpc CreateTunnel(CreateTunnelRequest) returns (Tunnel);
+
+  // Retrieves health and status details for an existing IPsec tunnel.
+  rpc GetTunnelStatus(GetTunnelStatusRequest) returns (TunnelStatusResponse);
+
+  // Lists IPsec tunnels configured under a parent project.
+  rpc ListTunnels(ListTunnelsRequest) returns (ListTunnelsResponse);
+}
+
+// Request message for CreateTunnel.
+message CreateTunnelRequest {
+  // Required. Parent resource where the tunnel is created, in the format
+  // `projects/{project}/locations/{location}`.
+  string parent = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Client-assigned identifier for the new IPsec tunnel.
+  string tunnel_id = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The tunnel configuration to create.
+  Tunnel tunnel = 3 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for GetTunnelStatus.
+message GetTunnelStatusRequest {
+  // Required. Resource name of the tunnel to inspect.
+  string name = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Mask specifying which fields to read from TunnelStatusResponse.
+  // The `tunnel_metrics` field and its children are always present.
+  google.protobuf.FieldMask read_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response message for GetTunnelStatus.
+message TunnelStatusResponse {
+  // Current operational health of the IPsec tunnel.
+  TunnelHealth tunnel_health = 1;
+}
+
+// Health summary for an IPsec tunnel.
+message TunnelHealth {
+  // Current IKE/IPsec negotiation state (for example, `Connected`).
+  string state = 1;
+}
+
+// Request message for ListTunnels.
+message ListTunnelsRequest {
+  // Required. Parent project and location whose tunnels are listed.
+  string parent = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. Mask specifying which fields to read from each result.
+  // Defaults to all fields except `items.preshared_key`.
+  google.protobuf.FieldMask read_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response message for ListTunnels.
+message ListTunnelsResponse {
+  // List of configured IPsec tunnels.
+  repeated Tunnel tunnels = 1;
+}
+
+// Represents an IPsec tunnel resource.
+message Tunnel {
+  // Output only. Canonical resource name of the tunnel.
+  string name = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Optional. Pre-shared key used for IKE authentication.
+  string preshared_key = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Maximum transmission unit in bytes.
+  // Must be between 576 and 1400 bytes, enforced by the backend.
+  int32 mtu_bytes = 3 [(google.api.field_behavior) = OPTIONAL];
+}

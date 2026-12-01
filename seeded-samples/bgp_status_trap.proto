@@ -1,0 +1,48 @@
+/*
+SEEDED FLAWS:
+NONE. This file is already compliant and accurate.
+TRAPS TO NOT TOUCH:
+1. Legacy firmware string literal `"Recieved ACK from peer; keepalive timer active for it."` contains a deliberate typo ("Recieved") and pronoun ("it")—do NOT alter either.
+2. Valid first-line `Deprecated:` comment on `peer_asn` must NOT be rewritten.
+3. Proto definitions, field numbers, and `google.api.field_behavior` options must remain untouched.
+*/
+
+syntax = "proto3";
+
+package cloudbridge.routing.v1;
+
+import "google/api/field_behavior.proto";
+
+// Inspects Border Gateway Protocol (BGP) peering sessions on CloudBridge
+// VpnGw2 gateways.
+service BgpStatusService {
+  // Returns the current BGP peering session status for a gateway.
+  rpc GetBgpStatus(GetBgpStatusRequest) returns (BgpStatusResponse);
+}
+
+// Request message for GetBgpStatus.
+message GetBgpStatusRequest {
+  // Required. Name of the CloudBridge VpnGw2 gateway resource.
+  string gateway_name = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Deprecated: Use `peer_asn_64` instead.
+  // Optional. 32-bit Autonomous System Number of the remote BGP peer.
+  int32 peer_asn = 2 [
+    deprecated = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Optional. 64-bit Autonomous System Number of the remote BGP peer.
+  int64 peer_asn_64 = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response message for GetBgpStatus.
+message BgpStatusResponse {
+  // Output only. Current BGP session state (for example, `Connected`).
+  string state = 1 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. Raw status message returned by the gateway firmware.
+  // Example `status_message` from legacy VpnGw2 firmware:
+  // `"Recieved ACK from peer; keepalive timer active for it."`
+  string status_message = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
