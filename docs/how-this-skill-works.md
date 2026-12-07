@@ -36,8 +36,3 @@ When you point an agent at a `.proto` file or pull request using [`SKILL.md`](..
    - **Style & rendering issues** found
    - **Claims that could not be verified** (questions routed to the author instead of inside the `.proto` file)
 
----
-
-## Why this pattern works well for repeatable doc tasks
-
-For someone new to Agent Skills, this is the main takeaway: a `SKILL.md` turns a one-off prompt into a **predictable, testable tool**. Because the rules and guardrails are written down—and tested against both tricky fixtures ([`seeded-samples/`](../seeded-samples/)) and real Google API files ([`real-world-demo/`](../real-world-demo/))—different people on a team can run the skill on new `.proto` changes and get consistent, review-ready suggestions every time.
