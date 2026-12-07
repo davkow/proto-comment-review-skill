@@ -1,4 +1,4 @@
-# How `review-proto-comments` Works
+# How `review-proto-comments` works
 
 ## Why `review-proto-comments` was created
 
