@@ -6,7 +6,7 @@ An open-standard agent Skill ([agentskills.io](https://agentskills.io)) that aud
 Automated proto linters (such as `api-linter` and `buf lint`) check wire safety and structural AIP rules, while generic text proofreaders miss contract drift between comments, annotations, and generated SDK docs:
 1. **Schema-vs-comment drift:** Copy-pasted comments reference fields from sibling RPCs (`tunnel_metrics` instead of `tunnel_health`, or `ReadObjectResponse.checksummed_data` inside `BidiReadObjectSpec`) or leak REST/JSON names (`items.*`) into gRPC messages.
 2. **Annotation contradictions:** Comment prefixes (`Optional.`) contradict `google.api.field_behavior` options (`REQUIRED`, `OUTPUT_ONLY`), or deprecation notices miss AIP-192's required first-line `Deprecated: <reason>` placement.
-3. **Generated-Doc rendering traps:** Backticked field paths split across lines (`metadata.\n// owner`) render as broken identifiers (`metadata. owner`) on published Java/Python/Go reference pages, and truncated sentences leave dangling colons (`can be used:`).
+3. **Generated-doc rendering traps:** Backticked field paths split across lines (`metadata.\n// owner`) render as broken identifiers (`metadata. owner`) on published Java/Python/Go reference pages, and truncated sentences leave dangling colons (`can be used:`).
 4. **Unverified runtime claims:** Comments often assert server-side limits, default exclusions, or header names that cannot be proven from the `.proto` AST—naive edits either invent fake details or silently delete useful context.
 
 ## Skill architecture
