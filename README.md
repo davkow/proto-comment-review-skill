@@ -2,7 +2,7 @@
 
 An open-standard agent Skill ([agentskills.io](https://agentskills.io)) that audits Protocol Buffer (`.proto`) source documentation—the single-source specification text compiled into published API reference pages and generated client-library docstrings—and produces comment-only **review suggestions** without altering schema definitions or unverified runtime claims.
 
-## Why This Skill exists
+## Why this Skill exists
 Automated proto linters (such as `api-linter` and `buf lint`) check wire safety and structural AIP rules, while generic text proofreaders miss contract drift between comments, annotations, and generated SDK docs:
 1. **Schema-vs-Comment Drift:** Copy-pasted comments reference fields from sibling RPCs (`tunnel_metrics` instead of `tunnel_health`, or `ReadObjectResponse.checksummed_data` inside `BidiReadObjectSpec`) or leak REST/JSON names (`items.*`) into gRPC messages.
 2. **Annotation Contradictions:** Comment prefixes (`Optional.`) contradict `google.api.field_behavior` options (`REQUIRED`, `OUTPUT_ONLY`), or deprecation notices miss AIP-192's required first-line `Deprecated: <reason>` placement.
